@@ -1,8 +1,67 @@
-# MyPlugin configuration
-# Color codes use MiniMessage format: https://docs.advntr.dev/minimessage/format.html
+# SurvivalPlus configuration — reload with /survivalplus reload
+# Text uses MiniMessage formatting: https://docs.papermc.io/adventure/minimessage/format
 
-join-message:
-  enabled: true
-  text: "<green>Welcome to the server, <yellow><player></yellow>!</green>"
+teleport:
+  # Seconds the player must stand still before teleporting (0 = instant)
+  warmup-seconds: 3
+  # Seconds between teleports (0 = no cooldown)
+  cooldown-seconds: 30
+  # Cancel the warmup if the player moves to another block
+  cancel-on-move: true
 
-hello-message: "<aqua>Hello, <player>!</aqua>"
+homes:
+  # Max homes per player (players with survivalplus.homes.unlimited ignore this)
+  max-homes: 3
+
+tpa:
+  # Seconds before a /tpa request expires
+  request-timeout-seconds: 60
+
+features:
+  # Right-click fully grown crops to harvest and auto-replant them
+  crop-harvest: true
+  # Only one player needs to sleep to skip the night
+  one-player-sleep: true
+  # Players keep their XP levels when they die
+  keep-xp-on-death: true
+  # Tell players where they died
+  death-location-message: true
+
+messages:
+  prefix: "<dark_gray>[<green>Survival+</green>]</dark_gray> "
+  players-only: "<red>Only players can use this command."
+  no-permission: "<red>You don't have permission to do that."
+  reloaded: "<green>Config reloaded."
+  usage: "<red>Usage: <usage>"
+  player-not-found: "<red>Player <yellow><player></yellow> is not online."
+
+  invalid-home-name: "<red>Home names may only use letters, numbers, _ and - (max 16 characters)."
+  home-set: "<green>Home <yellow><home></yellow> set."
+  home-limit: "<red>You can only have <max> homes. Delete one with /delhome first."
+  home-not-found: "<red>You don't have a home called <yellow><home></yellow>."
+  home-world-missing: "<red>The world for home <yellow><home></yellow> no longer exists."
+  home-deleted: "<green>Home <yellow><home></yellow> deleted."
+  home-list: "<green>Your homes (<count>/<max>): <yellow><homes></yellow>"
+  home-list-empty: "<gray>You have no homes yet. Set one with /sethome [name]."
+
+  spawn-set: "<green>Spawn set to your location."
+
+  teleport-warmup: "<gray>Teleporting to <yellow><destination></yellow> in <seconds>s — don't move!"
+  teleport-cancelled: "<red>Teleport cancelled because you moved."
+  teleport-cooldown: "<red>You must wait <seconds>s before teleporting again."
+  teleport-pending: "<red>You already have a teleport in progress."
+  teleport-success: "<green>Teleported to <yellow><destination></yellow>."
+  teleport-failed: "<red>Teleport failed."
+
+  tpa-self: "<red>You can't send a teleport request to yourself."
+  tpa-sent: "<green>Teleport request sent to <yellow><player></yellow>."
+  tpa-received: "<yellow><player></yellow> <gray>wants to teleport to you. <click:run_command:'/tpaccept'><green><b>[Accept]</b></green></click> <click:run_command:'/tpdeny'><red><b>[Deny]</b></red></click>"
+  tpahere-received: "<yellow><player></yellow> <gray>wants you to teleport to them. <click:run_command:'/tpaccept'><green><b>[Accept]</b></green></click> <click:run_command:'/tpdeny'><red><b>[Deny]</b></red></click>"
+  tpa-none: "<red>You have no pending teleport requests."
+  tpa-accepted: "<green>You accepted <yellow><player></yellow>'s request."
+  tpa-accepted-requester: "<yellow><player></yellow> <green>accepted your teleport request."
+  tpa-denied: "<gray>You denied <yellow><player></yellow>'s request."
+  tpa-denied-requester: "<yellow><player></yellow> <red>denied your teleport request."
+
+  night-skipped: "<yellow><player></yellow> <gray>slept through the night. Good morning!"
+  death-location: "<gray>You died at <yellow><x>, <y>, <z></yellow> in <yellow><world></yellow>."

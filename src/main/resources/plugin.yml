@@ -1,24 +1,33 @@
-name: MyPlugin
+name: SurvivalPlus
 version: '${version}'
-main: com.example.myplugin.MyPlugin
-api-version: '1.21'
+main: com.isolatedhunter.survivalplus.SurvivalPlus
+api-version: '26.1'
 description: '${description}'
-authors: [YourName]
+authors: [IsolatedHunter]
 
-commands:
-  hello:
-    description: Greets the player.
-    usage: /<command> [player]
-    permission: myplugin.hello
-  myplugin:
-    description: Plugin admin command.
-    usage: /<command> reload
-    permission: myplugin.admin
-
+# Commands are registered in code (Paper Brigadier API); only permissions live here.
 permissions:
-  myplugin.hello:
-    description: Allows using /hello
+  survivalplus.home:
+    description: Use /sethome, /home, /delhome and /homes
     default: true
-  myplugin.admin:
-    description: Allows reloading the plugin config
+  survivalplus.spawn:
+    description: Use /spawn
+    default: true
+  survivalplus.tpa:
+    description: Use /tpa, /tpahere, /tpaccept and /tpdeny
+    default: true
+  survivalplus.setspawn:
+    description: Use /setspawn
+    default: op
+  survivalplus.admin:
+    description: Use /survivalplus reload
+    default: op
+  survivalplus.homes.unlimited:
+    description: Ignore the max-homes limit
+    default: op
+  survivalplus.bypass.cooldown:
+    description: Skip the teleport cooldown
+    default: op
+  survivalplus.bypass.warmup:
+    description: Teleport instantly without a warmup
     default: op

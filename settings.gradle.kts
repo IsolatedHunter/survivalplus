@@ -1,1 +1,1 @@
-rootProject.name = "MyPlugin"
+rootProject.name = "SurvivalPlus"
