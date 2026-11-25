@@ -1,0 +1,24 @@
+name: MyPlugin
+version: '${version}'
+main: com.example.myplugin.MyPlugin
+api-version: '1.21'
+description: '${description}'
+authors: [YourName]
+
+commands:
+  hello:
+    description: Greets the player.
+    usage: /<command> [player]
+    permission: myplugin.hello
+  myplugin:
+    description: Plugin admin command.
+    usage: /<command> reload
+    permission: myplugin.admin
+
+permissions:
+  myplugin.hello:
+    description: Allows using /hello
+    default: true
+  myplugin.admin:
+    description: Allows reloading the plugin config
+    default: op

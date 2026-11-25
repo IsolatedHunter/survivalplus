@@ -1,0 +1,8 @@
+# MyPlugin configuration
+# Color codes use MiniMessage format: https://docs.advntr.dev/minimessage/format.html
+
+join-message:
+  enabled: true
+  text: "<green>Welcome to the server, <yellow><player></yellow>!</green>"
+
+hello-message: "<aqua>Hello, <player>!</aqua>"
