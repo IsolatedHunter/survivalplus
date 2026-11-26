@@ -56,6 +56,7 @@ public final class SurvivalPlus extends JavaPlugin {
         teleports = new TeleportService(this);
         tpa = new TpaManager(this);
         back = new BackManager(this);
+        DeathCompassListener deathCompass = new DeathCompassListener(this);
 
         // Features can be switched off in config.yml under "features".
         for (Listener listener : List.of(
@@ -63,8 +64,8 @@ public final class SurvivalPlus extends JavaPlugin {
                 new CropHarvestListener(this),
                 new SleepListener(this),
                 new DeathListener(this),
-                new DeathCompassListener(this),
-                new GraveListener(this, graves),
+                deathCompass,
+                new GraveListener(this, graves, deathCompass),
                 new ChainBreakListener(this),
                 new LeafDecayListener(this),
                 new BonemealListener(this),

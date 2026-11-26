@@ -67,7 +67,7 @@ features:
   bonemeal-more-plants: true
   # Saplings lying on dirt or grass plant themselves
   sapling-replant: true
-  # Middle-click in your inventory or a chest to sort it
+  # Double-click (or shift + right-click) an empty slot in your inventory or a chest to sort it
   inventory-sort: true
   # Mobs and players killed by players sometimes drop their heads
   mob-heads: true

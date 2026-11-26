@@ -1,6 +1,7 @@
 package com.isolatedhunter.survivalplus.grave;
 
 import com.isolatedhunter.survivalplus.SurvivalPlus;
+import com.isolatedhunter.survivalplus.feature.DeathCompassListener;
 import com.isolatedhunter.survivalplus.util.Messages;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -30,10 +31,12 @@ public final class GraveListener implements Listener {
 
     private final SurvivalPlus plugin;
     private final GraveManager graves;
+    private final DeathCompassListener deathCompass;
 
-    public GraveListener(SurvivalPlus plugin, GraveManager graves) {
+    public GraveListener(SurvivalPlus plugin, GraveManager graves, DeathCompassListener deathCompass) {
         this.plugin = plugin;
         this.graves = graves;
+        this.deathCompass = deathCompass;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -52,6 +55,7 @@ public final class GraveListener implements Listener {
         }
         spot.setType(Material.CHEST);
         graves.create(player.getUniqueId(), player.getName(), spot, items);
+        deathCompass.pointTo(player.getUniqueId(), spot.getLocation().toCenterLocation());
         event.getDrops().clear();
         plugin.messages().send(player, "grave-created",
                 ph("x", spot.getX()), ph("y", spot.getY()), ph("z", spot.getZ()),
@@ -112,6 +116,11 @@ public final class GraveListener implements Listener {
         for (ItemStack item : grave.items()) {
             player.getInventory().addItem(item.clone()).values()
                     .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        }
+        // The grave is empty now, so the owner's death compass has done its job.
+        Player ownerOnline = plugin.getServer().getPlayer(grave.owner());
+        if (ownerOnline != null) {
+            deathCompass.removeCompasses(ownerOnline);
         }
         player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1f, 1f);
         plugin.messages().send(player, "grave-collected", ph("player", grave.ownerName()));

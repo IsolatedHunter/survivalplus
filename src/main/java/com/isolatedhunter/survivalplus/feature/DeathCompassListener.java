@@ -21,7 +21,10 @@ import java.util.UUID;
 
 import static com.isolatedhunter.survivalplus.util.Messages.ph;
 
-/** Gives players a compass pointing to where they died when they respawn. */
+/**
+ * Gives players a compass pointing to where they died (or to their grave) when they respawn.
+ * The compass disappears once they collect their grave.
+ */
 public final class DeathCompassListener implements Listener {
 
     private final SurvivalPlus plugin;
@@ -31,6 +34,24 @@ public final class DeathCompassListener implements Listener {
     public DeathCompassListener(SurvivalPlus plugin) {
         this.plugin = plugin;
         this.key = new NamespacedKey(plugin, "death_compass");
+    }
+
+    /** Points the next death compass at the player's grave instead of the exact death spot. */
+    public void pointTo(UUID player, Location target) {
+        deaths.computeIfPresent(player, (id, old) -> target.clone());
+    }
+
+    /** Removes every death compass from the player's inventory (including offhand and cursor). */
+    public void removeCompasses(Player player) {
+        ItemStack[] contents = player.getInventory().getContents();
+        for (int i = 0; i < contents.length; i++) {
+            if (isDeathCompass(contents[i])) {
+                player.getInventory().setItem(i, null);
+            }
+        }
+        if (isDeathCompass(player.getItemOnCursor())) {
+            player.setItemOnCursor(null);
+        }
     }
 
     private boolean isDeathCompass(ItemStack item) {
@@ -57,8 +78,7 @@ public final class DeathCompassListener implements Listener {
         // Wait a tick so the player is fully respawned before changing their inventory.
         plugin.getServer().getScheduler().runTask(plugin, () -> {
             if (!player.isOnline()) return;
-            player.getInventory().removeItem(player.getInventory().all(Material.COMPASS).values().stream()
-                    .filter(this::isDeathCompass).toArray(ItemStack[]::new));
+            removeCompasses(player);
             player.getInventory().addItem(createCompass(death)).values()
                     .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
         });

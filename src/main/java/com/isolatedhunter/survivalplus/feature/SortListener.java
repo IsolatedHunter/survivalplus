@@ -11,10 +11,15 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.Set;
 
-/** Middle-click (scroll-wheel click) inside your inventory or a chest to sort it. */
+/**
+ * Sorts your inventory or a chest when you, with nothing on your cursor:
+ * double-click an empty slot, or shift + right-click an empty slot.
+ * (Middle-click also works on clients that send it.)
+ */
 public final class SortListener implements Listener {
 
     private static final Set<InventoryType> SORTABLE = Set.of(
@@ -28,10 +33,10 @@ public final class SortListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onClick(InventoryClickEvent event) {
-        if (event.getClick() != ClickType.MIDDLE
+        if (!isSortClick(event)
                 || !plugin.getConfig().getBoolean("features.inventory-sort", true)
                 || !(event.getWhoClicked() instanceof Player player)
-                || player.getGameMode() == GameMode.CREATIVE // keep creative's middle-click "pick block"
+                || player.getGameMode() == GameMode.CREATIVE
                 || !player.hasPermission("survivalplus.sort")) {
             return;
         }
@@ -53,5 +58,21 @@ public final class SortListener implements Listener {
             }
             player.updateInventory();
         });
+    }
+
+    private static boolean isSortClick(InventoryClickEvent event) {
+        if (event.getClick() == ClickType.MIDDLE) {
+            return true;
+        }
+        boolean emptySlot = isEmpty(event.getCurrentItem());
+        boolean emptyCursor = isEmpty(event.getCursor());
+        return emptySlot && emptyCursor
+                && (event.getClick() == ClickType.DOUBLE_CLICK || event.getClick() == ClickType.SHIFT_RIGHT)
+                && event.getSlotType() != InventoryType.SlotType.ARMOR
+                && event.getSlotType() != InventoryType.SlotType.OUTSIDE;
+    }
+
+    private static boolean isEmpty(ItemStack item) {
+        return item == null || item.isEmpty();
     }
 }
