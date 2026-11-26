@@ -17,6 +17,7 @@ A [Paper](https://papermc.io) plugin for **Minecraft 26.3** that adds homes, tel
 | `/tpa <player>` | Ask to teleport to a player | `survivalplus.tpa` (everyone) |
 | `/tpahere <player>` | Ask a player to teleport to you | `survivalplus.tpa` |
 | `/tpaccept [player]`, `/tpdeny [player]` | Answer a request (clickable buttons in chat) | `survivalplus.tpa` |
+| `/trash` (`/bin`) | Open a trash can. Anything left inside is deleted when you close it | `survivalplus.trash` (everyone) |
 | `/sort` | Sort your inventory | `survivalplus.sort` (everyone) |
 | `/playtime [player]` (`/pt`) | How long someone has played | `survivalplus.playtime` (everyone) |
 | `/seen <player>` | When someone was last online | `survivalplus.seen` (everyone) |
@@ -40,6 +41,8 @@ Teleports have a **warmup** (stand still for 3s) and a **cooldown** (30s). Ops s
 - **More bonemeal:** bonemeal also grows sugar cane, cactus and nether wart.
 - **Sapling replant:** saplings lying on dirt or grass plant themselves after 8 seconds.
 - **Inventory sorting:** with nothing on your cursor, **double-click an empty slot** (or **shift + right-click an empty slot**) in your inventory, a chest, a barrel, a shulker box or an ender chest to merge and sort it. Your hotbar isn't touched.
+- **Spawner pickup:** mine a spawner with a Silk Touch pickaxe to pick it up. Placing it again keeps the mob type. Spawners give no XP when picked up.
+- **Trash signs:** an op writes `[Trash]` on the first line of a sign to make a public trash can (needs `survivalplus.trash.create`). Anyone can right-click it to open the bin. The sign is waxed so it can't be edited.
 - **Mob heads:** zombies, skeletons, creepers, piglins and the dragon have a 2.5% chance (+1% per Looting level) to drop their head. Players have a 25% chance when killed by another player.
 
 Every feature, number and message can be changed in `plugins/SurvivalPlus/config.yml`.

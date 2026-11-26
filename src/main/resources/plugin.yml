@@ -28,6 +28,15 @@ permissions:
   survivalplus.seen:
     description: Use /seen
     default: true
+  survivalplus.trash:
+    description: Use /trash and trash signs
+    default: true
+  survivalplus.trash.create:
+    description: Make trash signs
+    default: op
+  survivalplus.spawners.pickup:
+    description: Pick up spawners with Silk Touch
+    default: true
   survivalplus.graves.bypass:
     description: Open other players' graves straight away
     default: op

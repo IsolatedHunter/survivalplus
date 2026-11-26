@@ -12,6 +12,7 @@ import com.isolatedhunter.survivalplus.command.SortCommand;
 import com.isolatedhunter.survivalplus.command.SpawnCommand;
 import com.isolatedhunter.survivalplus.command.TpaCommand;
 import com.isolatedhunter.survivalplus.command.TpaResponseCommand;
+import com.isolatedhunter.survivalplus.command.TrashCommand;
 import com.isolatedhunter.survivalplus.feature.BonemealListener;
 import com.isolatedhunter.survivalplus.feature.ChainBreakListener;
 import com.isolatedhunter.survivalplus.feature.CropHarvestListener;
@@ -22,6 +23,8 @@ import com.isolatedhunter.survivalplus.feature.MobHeadListener;
 import com.isolatedhunter.survivalplus.feature.SaplingReplantListener;
 import com.isolatedhunter.survivalplus.feature.SleepListener;
 import com.isolatedhunter.survivalplus.feature.SortListener;
+import com.isolatedhunter.survivalplus.feature.SpawnerListener;
+import com.isolatedhunter.survivalplus.feature.TrashCan;
 import com.isolatedhunter.survivalplus.grave.GraveListener;
 import com.isolatedhunter.survivalplus.grave.GraveManager;
 import com.isolatedhunter.survivalplus.home.HomeManager;
@@ -57,6 +60,7 @@ public final class SurvivalPlus extends JavaPlugin {
         tpa = new TpaManager(this);
         back = new BackManager(this);
         DeathCompassListener deathCompass = new DeathCompassListener(this);
+        TrashCan trash = new TrashCan(this);
 
         // Features can be switched off in config.yml under "features".
         for (Listener listener : List.of(
@@ -71,7 +75,9 @@ public final class SurvivalPlus extends JavaPlugin {
                 new BonemealListener(this),
                 new SaplingReplantListener(this),
                 new SortListener(this),
-                new MobHeadListener(this))) {
+                new MobHeadListener(this),
+                new SpawnerListener(this),
+                trash)) {
             getServer().getPluginManager().registerEvents(listener, this);
         }
 
@@ -86,6 +92,7 @@ public final class SurvivalPlus extends JavaPlugin {
         registerCommand("tpahere", "Ask a player to teleport to you", new TpaCommand(this, true));
         registerCommand("tpaccept", "Accept a teleport request", List.of("tpyes"), new TpaResponseCommand(this, true));
         registerCommand("tpdeny", "Deny a teleport request", List.of("tpno"), new TpaResponseCommand(this, false));
+        registerCommand("trash", "Open a trash can to destroy items", List.of("bin", "disposal"), new TrashCommand(this, trash));
         registerCommand("sort", "Sort your inventory", new SortCommand(this));
         registerCommand("playtime", "Show how long a player has played", List.of("pt"), new PlaytimeCommand(this, false));
         registerCommand("seen", "Show when a player was last online", new PlaytimeCommand(this, true));
