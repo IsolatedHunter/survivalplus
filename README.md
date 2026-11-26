@@ -13,9 +13,13 @@ A [Paper](https://papermc.io) plugin for **Minecraft 26.3** that adds homes, tel
 | `/homes` | List your homes | `survivalplus.home` |
 | `/spawn` | Teleport to spawn | `survivalplus.spawn` (everyone) |
 | `/setspawn` | Set spawn to your location | `survivalplus.setspawn` (op) |
+| `/back` | Return to where you were before your last teleport or death | `survivalplus.back` (everyone) |
 | `/tpa <player>` | Ask to teleport to a player | `survivalplus.tpa` (everyone) |
 | `/tpahere <player>` | Ask a player to teleport to you | `survivalplus.tpa` |
 | `/tpaccept [player]`, `/tpdeny [player]` | Answer a request (clickable buttons in chat) | `survivalplus.tpa` |
+| `/sort` | Sort your inventory (or middle-click it) | `survivalplus.sort` (everyone) |
+| `/playtime [player]` (`/pt`) | How long someone has played | `survivalplus.playtime` (everyone) |
+| `/seen <player>` | When someone was last online | `survivalplus.seen` (everyone) |
 | `/survivalplus reload` (`/sp`) | Reload config and homes | `survivalplus.admin` (op) |
 
 Teleports have a **warmup** (stand still for 3s) and a **cooldown** (30s). Ops skip both
@@ -27,6 +31,16 @@ Teleports have a **warmup** (stand still for 3s) and a **cooldown** (30s). Ops s
 - **One-player sleep:** one player in bed skips the night and clears the weather.
 - **Keep XP on death.**
 - **Death location:** players are told where they died.
+- **Death compass:** when you respawn, you get a compass that points to where you died.
+- **Graves:** your items go into a chest where you died. Right-click or break it to get them back. Only you can open it for 15 minutes (ops with `survivalplus.graves.bypass` can open it any time). Explosions can't destroy it.
+- **Tree feller:** sneak and break a log with an axe to chop the whole tree. Log builds without natural leaves are left alone.
+- **Vein miner:** sneak and mine an ore with a pickaxe to mine the whole connected vein.
+  - Both use tool durability per block and stop before your tool would break.
+- **Fast leaf decay:** leaves vanish within a second once a tree is cut.
+- **More bonemeal:** bonemeal also grows sugar cane, cactus and nether wart.
+- **Sapling replant:** saplings lying on dirt or grass plant themselves after 8 seconds.
+- **Inventory sorting:** middle-click (scroll-wheel click) inside your inventory, a chest, a barrel, a shulker box or an ender chest to merge and sort it. Your hotbar isn't touched.
+- **Mob heads:** zombies, skeletons, creepers, piglins and the dragon have a 2.5% chance (+1% per Looting level) to drop their head. Players have a 25% chance when killed by another player.
 
 Every feature, number and message can be changed in `plugins/SurvivalPlus/config.yml`.
 
@@ -54,9 +68,11 @@ src/main/java/com/isolatedhunter/survivalplus/
 ├── SurvivalPlus.java     main class: registers commands and listeners
 ├── command/              one class per command
 ├── home/HomeManager      saves homes to homes.yml
-├── teleport/             warmup/cooldown (TeleportService) and /tpa requests (TpaManager)
-├── listener/             crop harvest, sleep, death
-└── util/Messages         MiniMessage text from config.yml
+├── teleport/             warmup/cooldown, /tpa requests and /back
+├── feature/              crop harvest, sleep, death, death compass, tree feller/vein miner,
+│                         leaf decay, bonemeal, sapling replant, sorting, mob heads
+├── grave/                grave chests (saved to graves.yml)
+└── util/                 config messages and inventory sorting
 src/main/resources/
 ├── plugin.yml            plugin info and permissions
 └── config.yml            default settings and messages

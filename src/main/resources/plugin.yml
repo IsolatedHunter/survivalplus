@@ -16,6 +16,21 @@ permissions:
   survivalplus.tpa:
     description: Use /tpa, /tpahere, /tpaccept and /tpdeny
     default: true
+  survivalplus.back:
+    description: Use /back
+    default: true
+  survivalplus.sort:
+    description: Sort inventories with /sort or middle-click
+    default: true
+  survivalplus.playtime:
+    description: Use /playtime
+    default: true
+  survivalplus.seen:
+    description: Use /seen
+    default: true
+  survivalplus.graves.bypass:
+    description: Open other players' graves straight away
+    default: op
   survivalplus.setspawn:
     description: Use /setspawn
     default: op

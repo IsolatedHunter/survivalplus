@@ -1,4 +1,4 @@
-package com.isolatedhunter.survivalplus.listener;
+package com.isolatedhunter.survivalplus.feature;
 
 import com.isolatedhunter.survivalplus.SurvivalPlus;
 import org.bukkit.Location;
