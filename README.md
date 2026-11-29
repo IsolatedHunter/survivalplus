@@ -114,3 +114,6 @@ src/gametest/java/                automated in-game tests
 The mod is marked as compatible with Minecraft 26.3 **and newer**, and it mostly uses Fabric API events, which
 usually keep working across updates. A big Minecraft update can still break it. If it crashes on a new version,
 rebuild it against that version: change `minecraft_version` and `fabric_api_version` in `gradle.properties`.
+
+## License
+[MIT](LICENSE)

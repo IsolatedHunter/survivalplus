@@ -8,7 +8,7 @@
 	"contact": {
 		"sources": "https://github.com/IsolatedHunter/survivalplus"
 	},
-	"license": "All-Rights-Reserved",
+	"license": "MIT",
 	"environment": "*",
 	"entrypoints": {
 		"main": ["com.isolatedhunter.survivalplus.SurvivalPlus"],
