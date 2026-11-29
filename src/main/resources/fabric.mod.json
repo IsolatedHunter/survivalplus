@@ -9,6 +9,7 @@
 		"sources": "https://github.com/IsolatedHunter/survivalplus"
 	},
 	"license": "MIT",
+	"icon": "assets/survivalplus/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": ["com.isolatedhunter.survivalplus.SurvivalPlus"],
