@@ -11,7 +11,7 @@ quality-of-life tweaks for survival.
 
 ## Install
 1. Install [Fabric Loader](https://fabricmc.net/use/) 0.20.1+ for Minecraft 26.3, plus [Fabric API](https://modrinth.com/mod/fabric-api) (any version for 26.3).
-2. Put `SurvivalPlus-2.0.1.jar` in the `mods/` folder of the **server**. Players can optionally put the same jar in their own `mods/` folder for the client extras.
+2. Put `SurvivalPlus-2.1.0.jar` in the `mods/` folder of the **server**. Players can optionally put the same jar in their own `mods/` folder for the client extras.
 3. Java 25 is required (Minecraft 26.x needs it).
 
 ## Commands
@@ -67,6 +67,8 @@ Change any key in **Options → Controls → Key Binds → SurvivalPlus**.
 | **V** | Turn tree feller & vein miner on (no sneaking needed) or off |
 
 Sort buttons (⇅) also appear on your inventory, chests, barrels and shulker boxes.
+
+**Trash slot:** a small bin slot sits just right of the hotbar on your inventory and every container screen. Click it with an item to delete it. Made a mistake? Right-click it with an empty cursor to get the last deleted item back (until you log out). Players without the client mod can still use `/trash` and trash signs.
 The sort key shares middle mouse with Pick Block, so Controls may show both in red. That's expected: both still work, because sorting only happens inside inventories.
 On servers without SurvivalPlus, the keys just show a short message.
 

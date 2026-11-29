@@ -25,6 +25,10 @@ final class SortControls {
 
     static void register() {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (screen instanceof AbstractContainerScreen<?> acs && !(screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen)
+                    && ClientPlayNetworking.canSend(Payloads.TrashCursor.TYPE)) {
+                Screens.getWidgets(screen).add(new TrashSlotWidget(acs));
+            }
             if (!isSortable(screen) || !ClientPlayNetworking.canSend(Payloads.Sort.TYPE)) return;
             AbstractContainerScreenAccessor acs = (AbstractContainerScreenAccessor) screen;
             int right = acs.survivalplus$leftPos() + acs.survivalplus$imageWidth();

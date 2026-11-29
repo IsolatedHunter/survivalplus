@@ -20,5 +20,7 @@
   "survivalplus.client.no_warps": "No warps yet",
   "survivalplus.client.home_name": "home name",
   "survivalplus.client.set_home": "Set home here",
-  "survivalplus.client.delete_home": "Delete %s"
+  "survivalplus.client.delete_home": "Delete %s",
+  "survivalplus.client.trash_slot": "Trash",
+  "survivalplus.client.trash_slot_help": "Click with an item to delete it.\nRight-click to get the last deleted item back."
 }

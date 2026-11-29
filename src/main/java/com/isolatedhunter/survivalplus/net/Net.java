@@ -25,6 +25,7 @@ public final class Net {
         PayloadTypeRegistry.serverboundPlay().register(Payloads.Sort.TYPE, Payloads.Sort.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.ChainToggle.TYPE, Payloads.ChainToggle.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.MenuRequest.TYPE, Payloads.MenuRequest.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Payloads.TrashCursor.TYPE, Payloads.TrashCursor.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.MenuData.TYPE, Payloads.MenuData.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.Graves.TYPE, Payloads.Graves.CODEC);
     }
@@ -32,6 +33,9 @@ public final class Net {
     public static void registerServer() {
         ServerPlayNetworking.registerGlobalReceiver(Payloads.Sort.TYPE,
                 (payload, ctx) -> Sorting.sortFromClient(ctx.player(), payload.playerInventory()));
+
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.TrashCursor.TYPE,
+                (payload, ctx) -> com.isolatedhunter.survivalplus.feature.Trash.handleCursor(ctx.player(), payload.restore()));
 
         ServerPlayNetworking.registerGlobalReceiver(Payloads.ChainToggle.TYPE, (payload, ctx) -> {
             ChainBreak.setToggle(ctx.player().getUUID(), payload.enabled());

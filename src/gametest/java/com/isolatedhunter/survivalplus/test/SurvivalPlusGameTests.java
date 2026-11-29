@@ -170,4 +170,17 @@ public final class SurvivalPlusGameTests {
         check(h, !SurvivalPlus.data().homes.get().get(p.getUUID()).containsKey("base"), "home deleted");
         h.succeed();
     }
+
+    @GameTest
+    public void trashSlotDeletesAndRestores(GameTestHelper h) {
+        ServerPlayer p = survivalPlayer(h);
+        p.containerMenu.setCarried(new ItemStack(Items.DIRT, 12));
+        com.isolatedhunter.survivalplus.feature.Trash.handleCursor(p, false);
+        check(h, p.containerMenu.getCarried().isEmpty(), "cursor item deleted");
+        com.isolatedhunter.survivalplus.feature.Trash.handleCursor(p, true);
+        check(h, p.containerMenu.getCarried().is(Items.DIRT) && p.containerMenu.getCarried().getCount() == 12, "item restored");
+        com.isolatedhunter.survivalplus.feature.Trash.handleCursor(p, true);
+        check(h, p.containerMenu.getCarried().getCount() == 12, "restore does nothing while holding an item");
+        h.succeed();
+    }
 }

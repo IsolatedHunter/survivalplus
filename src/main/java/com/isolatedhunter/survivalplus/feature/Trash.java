@@ -26,7 +26,36 @@ import net.minecraft.world.phys.HitResult;
 /** A bin that deletes whatever is left in it when closed. Open with /trash or by right-clicking a trash sign. */
 public final class Trash {
 
+    /** The last item each player threw in the trash slot, so a mis-click can be undone (until they log out). */
+    private static final java.util.Map<java.util.UUID, net.minecraft.world.item.ItemStack> lastTrashed = new java.util.HashMap<>();
+
     private Trash() {}
+
+    /** From the client mod's trash slot: delete the item on the cursor, or restore the last one. */
+    public static void handleCursor(ServerPlayer player, boolean restore) {
+        if (!SurvivalPlus.config().feature("trash") || !Perms.everyone(player, "trash")) return;
+        var menu = player.containerMenu;
+        if (!restore) {
+            var carried = menu.getCarried();
+            if (carried.isEmpty()) return;
+            lastTrashed.put(player.getUUID(), carried.copy());
+            menu.setCarried(net.minecraft.world.item.ItemStack.EMPTY);
+        } else {
+            if (!menu.getCarried().isEmpty()) return;
+            var last = lastTrashed.remove(player.getUUID());
+            if (last == null) {
+                Msg.send(player, "trash-nothing-to-restore");
+                return;
+            }
+            menu.setCarried(last);
+            Msg.send(player, "trash-restored", "count", last.getCount(), "item", last.getHoverName().getString());
+        }
+        menu.broadcastChanges();
+    }
+
+    public static void forget(java.util.UUID player) {
+        lastTrashed.remove(player);
+    }
 
     /** A normal 6-row chest screen (works on vanilla clients) whose contents are deleted on close. */
     private static final class TrashMenu extends ChestMenu {

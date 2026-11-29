@@ -14,4 +14,6 @@ public interface AbstractContainerScreenAccessor {
     @Accessor("imageWidth") int survivalplus$imageWidth();
     @Accessor("imageHeight") int survivalplus$imageHeight();
     @Accessor("hoveredSlot") @Nullable Slot survivalplus$hoveredSlot();
+    /** Set after clicking the trash slot so releasing the mouse there doesn't throw the item out. */
+    @Accessor("skipNextRelease") void survivalplus$setSkipNextRelease(boolean skip);
 }

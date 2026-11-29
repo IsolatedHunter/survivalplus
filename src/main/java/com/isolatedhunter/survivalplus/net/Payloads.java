@@ -38,6 +38,14 @@ public final class Payloads {
         @Override public Type<ChainToggle> type() { return TYPE; }
     }
 
+    /** Trash slot: delete the item on the cursor, or (restore = true) get the last deleted item back. */
+    public record TrashCursor(boolean restore) implements CustomPacketPayload {
+        public static final Type<TrashCursor> TYPE = makeType("trash_cursor");
+        public static final StreamCodec<RegistryFriendlyByteBuf, TrashCursor> CODEC =
+                StreamCodec.composite(ByteBufCodecs.BOOL, TrashCursor::restore, TrashCursor::new);
+        @Override public Type<TrashCursor> type() { return TYPE; }
+    }
+
     /** Ask for the homes & warps list for the menu. */
     public record MenuRequest() implements CustomPacketPayload {
         public static final MenuRequest INSTANCE = new MenuRequest();

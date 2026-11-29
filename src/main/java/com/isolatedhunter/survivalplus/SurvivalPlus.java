@@ -84,6 +84,7 @@ public final class SurvivalPlus implements ModInitializer {
             teleports.forget(player.getUUID());
             tpa.forget(player.getUUID());
             ChainBreak.forget(player.getUUID());
+            Trash.forget(player.getUUID());
         });
 
         registerGraveInteractions();
