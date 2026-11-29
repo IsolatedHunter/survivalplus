@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "survivalplus",
+	"version": "${version}",
+	"name": "SurvivalPlus",
+	"description": "Homes, teleports, graves and quality-of-life tweaks for survival. Works on the server alone; install on the client too for keybinds, a sort button, a grave waypoint and a homes & warps menu.",
+	"authors": ["IsolatedHunter"],
+	"contact": {
+		"sources": "https://github.com/IsolatedHunter/survivalplus"
+	},
+	"license": "All-Rights-Reserved",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.isolatedhunter.survivalplus.SurvivalPlus"],
+		"client": ["com.isolatedhunter.survivalplus.client.SurvivalPlusClient"]
+	},
+	"mixins": [
+		"survivalplus.mixins.json",
+		{ "config": "survivalplus.client.mixins.json", "environment": "client" }
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": ">=26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

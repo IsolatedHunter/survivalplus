@@ -1,0 +1,24 @@
+{
+  "key.category.survivalplus.main": "SurvivalPlus",
+  "key.survivalplus.sort": "Sort inventory / chest (in inventory)",
+  "key.survivalplus.menu": "Homes & warps menu",
+  "key.survivalplus.grave_waypoint": "Show/hide grave waypoint",
+  "key.survivalplus.chain_toggle": "Toggle tree feller & vein miner",
+
+  "survivalplus.client.no_server": "This server doesn't have SurvivalPlus",
+  "survivalplus.client.sort_inventory": "Sort your inventory",
+  "survivalplus.client.sort_container": "Sort this container",
+  "survivalplus.client.waypoint_on": "Grave waypoint: shown",
+  "survivalplus.client.waypoint_off": "Grave waypoint: hidden",
+  "survivalplus.client.grave_waypoint": "☠ Grave %1$s %2$sm  (%3$s, %4$s, %5$s)",
+  "survivalplus.client.grave_other_dimension": "☠ Your grave is in %s",
+  "survivalplus.client.menu_title": "Homes & Warps",
+  "survivalplus.client.loading": "Loading...",
+  "survivalplus.client.homes": "Homes (%s/%s)",
+  "survivalplus.client.warps": "Warps",
+  "survivalplus.client.no_homes": "No homes yet",
+  "survivalplus.client.no_warps": "No warps yet",
+  "survivalplus.client.home_name": "home name",
+  "survivalplus.client.set_home": "Set home here",
+  "survivalplus.client.delete_home": "Delete %s"
+}

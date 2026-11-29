@@ -1,0 +1,9 @@
+{
+	"required": true,
+	"package": "com.isolatedhunter.survivalplus.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["AbstractContainerScreenAccessor"],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

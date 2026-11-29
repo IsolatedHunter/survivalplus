@@ -1,0 +1,17 @@
+{
+	"required": true,
+	"package": "com.isolatedhunter.survivalplus.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"AbstractContainerMenuMixin",
+		"BlockItemMixin",
+		"PlayerMixin",
+		"ServerExplosionMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

@@ -1,8 +1,11 @@
 .gradle/
 build/
+out/
+classes/
 run/
 .idea/
 *.iml
-out/
 .vscode/
 .kotlin/
+bin/
+*.DS_Store

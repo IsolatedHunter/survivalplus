@@ -1,123 +1,133 @@
 package com.isolatedhunter.survivalplus;
 
-import com.isolatedhunter.survivalplus.command.AdminCommand;
-import com.isolatedhunter.survivalplus.command.BackCommand;
-import com.isolatedhunter.survivalplus.command.DelHomeCommand;
-import com.isolatedhunter.survivalplus.command.HomeCommand;
-import com.isolatedhunter.survivalplus.command.HomesCommand;
-import com.isolatedhunter.survivalplus.command.PlaytimeCommand;
-import com.isolatedhunter.survivalplus.command.SetHomeCommand;
-import com.isolatedhunter.survivalplus.command.SetSpawnCommand;
-import com.isolatedhunter.survivalplus.command.SortCommand;
-import com.isolatedhunter.survivalplus.command.SpawnCommand;
-import com.isolatedhunter.survivalplus.command.TpaCommand;
-import com.isolatedhunter.survivalplus.command.TpaResponseCommand;
-import com.isolatedhunter.survivalplus.command.TrashCommand;
-import com.isolatedhunter.survivalplus.feature.BonemealListener;
-import com.isolatedhunter.survivalplus.feature.ChainBreakListener;
-import com.isolatedhunter.survivalplus.feature.CropHarvestListener;
-import com.isolatedhunter.survivalplus.feature.DeathCompassListener;
-import com.isolatedhunter.survivalplus.feature.DeathListener;
-import com.isolatedhunter.survivalplus.feature.LeafDecayListener;
-import com.isolatedhunter.survivalplus.feature.MobHeadListener;
-import com.isolatedhunter.survivalplus.feature.SaplingReplantListener;
-import com.isolatedhunter.survivalplus.feature.SleepListener;
-import com.isolatedhunter.survivalplus.feature.SortListener;
-import com.isolatedhunter.survivalplus.feature.SpawnerListener;
-import com.isolatedhunter.survivalplus.feature.TrashCan;
-import com.isolatedhunter.survivalplus.grave.GraveListener;
-import com.isolatedhunter.survivalplus.grave.GraveManager;
-import com.isolatedhunter.survivalplus.home.HomeManager;
-import com.isolatedhunter.survivalplus.teleport.BackManager;
-import com.isolatedhunter.survivalplus.teleport.TeleportService;
-import com.isolatedhunter.survivalplus.teleport.TpaManager;
-import com.isolatedhunter.survivalplus.util.Messages;
-import org.bukkit.event.Listener;
-import org.bukkit.plugin.java.JavaPlugin;
+import com.isolatedhunter.survivalplus.command.MiscCommands;
+import com.isolatedhunter.survivalplus.command.TeleportCommands;
+import com.isolatedhunter.survivalplus.core.Config;
+import com.isolatedhunter.survivalplus.core.Scheduler;
+import com.isolatedhunter.survivalplus.core.TeleportService;
+import com.isolatedhunter.survivalplus.core.TpaManager;
+import com.isolatedhunter.survivalplus.data.DataStores;
+import com.isolatedhunter.survivalplus.feature.ChainBreak;
+import com.isolatedhunter.survivalplus.feature.DeathFeatures;
+import com.isolatedhunter.survivalplus.feature.FarmingFeatures;
+import com.isolatedhunter.survivalplus.feature.Trash;
+import com.isolatedhunter.survivalplus.feature.WorldFeatures;
+import com.isolatedhunter.survivalplus.grave.Graves;
+import com.isolatedhunter.survivalplus.net.Net;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.storage.LevelResource;
+import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.util.List;
+import java.nio.file.Path;
 
-public final class SurvivalPlus extends JavaPlugin {
+/**
+ * SurvivalPlus: works on the server by itself (players don't need anything installed).
+ * Players who also install it get keybinds, a sort button, a grave waypoint and a homes & warps menu.
+ */
+public final class SurvivalPlus implements ModInitializer {
 
-    private Messages messages;
-    private HomeManager homes;
-    private GraveManager graves;
-    private TeleportService teleports;
-    private TpaManager tpa;
-    private BackManager back;
+    public static final String MOD_ID = "survivalplus";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-    @Override
-    public void onEnable() {
-        saveDefaultConfig();
-        // Add settings introduced in newer versions to an existing config.yml (keeps your values).
-        getConfig().options().copyDefaults(true);
-        saveConfig();
+    private static Config config;
+    private static final Scheduler scheduler = new Scheduler();
+    private static final TeleportService teleports = new TeleportService();
+    private static final TpaManager tpa = new TpaManager();
+    private static @Nullable DataStores data;
+    private static @Nullable Graves graves;
 
-        messages = new Messages(this);
-        homes = new HomeManager(this);
-        graves = new GraveManager(this);
-        teleports = new TeleportService(this);
-        tpa = new TpaManager(this);
-        back = new BackManager(this);
-        DeathCompassListener deathCompass = new DeathCompassListener(this);
-        TrashCan trash = new TrashCan(this);
-
-        // Features can be switched off in config.yml under "features".
-        for (Listener listener : List.of(
-                teleports, tpa, back,
-                new CropHarvestListener(this),
-                new SleepListener(this),
-                new DeathListener(this),
-                deathCompass,
-                new GraveListener(this, graves, deathCompass),
-                new ChainBreakListener(this),
-                new LeafDecayListener(this),
-                new BonemealListener(this),
-                new SaplingReplantListener(this),
-                new SortListener(this),
-                new MobHeadListener(this),
-                new SpawnerListener(this),
-                trash)) {
-            getServer().getPluginManager().registerEvents(listener, this);
-        }
-
-        registerCommand("sethome", "Set a home at your location", new SetHomeCommand(this));
-        registerCommand("home", "Teleport to one of your homes", List.of("h"), new HomeCommand(this));
-        registerCommand("delhome", "Delete one of your homes", new DelHomeCommand(this));
-        registerCommand("homes", "List your homes", new HomesCommand(this));
-        registerCommand("spawn", "Teleport to spawn", new SpawnCommand(this));
-        registerCommand("setspawn", "Set the server spawn to your location", new SetSpawnCommand(this));
-        registerCommand("back", "Return to your previous location", new BackCommand(this));
-        registerCommand("tpa", "Ask to teleport to a player", new TpaCommand(this, false));
-        registerCommand("tpahere", "Ask a player to teleport to you", new TpaCommand(this, true));
-        registerCommand("tpaccept", "Accept a teleport request", List.of("tpyes"), new TpaResponseCommand(this, true));
-        registerCommand("tpdeny", "Deny a teleport request", List.of("tpno"), new TpaResponseCommand(this, false));
-        registerCommand("trash", "Open a trash can to destroy items", List.of("bin", "disposal"), new TrashCommand(this, trash));
-        registerCommand("sort", "Sort your inventory", new SortCommand(this));
-        registerCommand("playtime", "Show how long a player has played", List.of("pt"), new PlaytimeCommand(this, false));
-        registerCommand("seen", "Show when a player was last online", new PlaytimeCommand(this, true));
-        registerCommand("survivalplus", "SurvivalPlus admin commands", List.of("sp"), new AdminCommand(this));
-
-        getLogger().info("SurvivalPlus enabled.");
-    }
+    public static Config config() { return config; }
+    public static Scheduler scheduler() { return scheduler; }
+    public static TeleportService teleports() { return teleports; }
+    public static TpaManager tpa() { return tpa; }
+    public static DataStores data() { return data; }
+    public static @Nullable Graves graves() { return graves; }
 
     @Override
-    public void onDisable() {
-        if (teleports != null) {
-            teleports.cancelAll();
-        }
+    public void onInitialize() {
+        config = new Config(FabricLoader.getInstance().getConfigDir());
+        Net.registerTypes();
+        Net.registerServer();
+
+        // Per-world data lives in <world>/survivalplus/.
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+            Path folder = server.getWorldPath(LevelResource.ROOT).resolve(MOD_ID);
+            data = new DataStores(folder);
+            graves = new Graves(folder);
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            scheduler.clear();
+            teleports.clear();
+            tpa.clear();
+            data = null;
+            graves = null;
+        });
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            scheduler.tick();
+            teleports.tick(server);
+        });
+
+        ServerPlayerEvents.JOIN.register(SurvivalPlus::rememberPlayer);
+        ServerPlayerEvents.LEAVE.register(player -> {
+            rememberPlayer(player);
+            teleports.forget(player.getUUID());
+            tpa.forget(player.getUUID());
+            ChainBreak.forget(player.getUUID());
+        });
+
+        registerGraveInteractions();
+        DeathFeatures.register();
+        FarmingFeatures.register();
+        ChainBreak.register();
+        WorldFeatures.register();
+        Trash.register();
+
+        CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
+            TeleportCommands.register(dispatcher);
+            MiscCommands.register(dispatcher);
+        });
+
+        LOGGER.info("SurvivalPlus loaded");
     }
 
-    /** Reloads config.yml, homes.yml and graves.yml from disk. */
-    public void reload() {
-        reloadConfig();
-        homes.load();
-        graves.load();
+    private static void rememberPlayer(ServerPlayer player) {
+        if (data == null) return;
+        data.players.get().put(player.getUUID(),
+                new DataStores.PlayerInfo(player.getGameProfile().name(), System.currentTimeMillis()));
+        data.players.save();
     }
 
-    public Messages messages() { return messages; }
-    public HomeManager homes() { return homes; }
-    public TeleportService teleports() { return teleports; }
-    public TpaManager tpa() { return tpa; }
-    public BackManager back() { return back; }
+    private static void registerGraveInteractions() {
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (!(player instanceof ServerPlayer sp) || graves == null) return InteractionResult.PASS;
+            Graves.Grave grave = graves.at(level, hit.getBlockPos());
+            if (grave == null) return InteractionResult.PASS;
+            graves.tryCollect(sp, grave); // never opens the (empty) chest
+            return InteractionResult.SUCCESS;
+        });
+        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, be) -> {
+            if (!(player instanceof ServerPlayer sp) || graves == null) return true;
+            Graves.Grave grave = graves.at(level, pos);
+            if (grave == null) return true;
+            graves.tryCollect(sp, grave);
+            return false;
+        });
+    }
+
+    public static void reload() {
+        config.reload();
+        if (data != null) data.reload();
+        if (graves != null) graves.reload();
+    }
 }

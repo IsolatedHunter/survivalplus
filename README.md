@@ -1,82 +1,103 @@
 # SurvivalPlus
 
-A [Paper](https://papermc.io) plugin for **Minecraft 26.3** that adds homes, teleports and quality-of-life tweaks for survival servers.
+A **Fabric** mod for **Minecraft 26.3** (and newer, where possible) that adds homes, teleports, graves and
+quality-of-life tweaks for survival.
+
+- **Server-side:** install it on a Fabric server and every feature works for every player. Players don't need to install anything; vanilla clients can join.
+- **Client-side (optional):** players who also install it get keybinds, sort buttons, a grave waypoint and a homes & warps menu.
+- **Singleplayer:** install it like any mod and everything works.
+
+> The old Paper plugin version is kept on the [`paper-plugin`](https://github.com/IsolatedHunter/survivalplus/tree/paper-plugin) branch.
+
+## Install
+1. Install [Fabric Loader](https://fabricmc.net/use/) 0.20.1+ for Minecraft 26.3, plus [Fabric API](https://modrinth.com/mod/fabric-api).
+2. Put `SurvivalPlus-2.0.0.jar` in the `mods/` folder of the **server**. Players can optionally put the same jar in their own `mods/` folder for the client extras.
+3. Java 25 is required (Minecraft 26.x needs it).
+
+## Commands
+| Command | What it does | Permission node (default) |
+|---|---|---|
+| `/sethome [name]`, `/home [name]` (`/h`), `/delhome <name>`, `/homes` | Homes (3 per player) | `survivalplus.home` (everyone) |
+| `/warp <name>`, `/warps` | Server warps | `survivalplus.warp` (everyone) |
+| `/setwarp <name>`, `/delwarp <name>` | Manage warps | `survivalplus.setwarp` (op) |
+| `/spawn` | Teleport to spawn | `survivalplus.spawn` (everyone) |
+| `/setspawn` | Set the world spawn | `survivalplus.setspawn` (op) |
+| `/back` | Return to where you were before your last teleport or death | `survivalplus.back` (everyone) |
+| `/tpa <player>`, `/tpahere <player>`, `/tpaccept`, `/tpdeny` | Teleport requests (clickable buttons) | `survivalplus.tpa` (everyone) |
+| `/sort` | Sort your inventory | `survivalplus.sort` (everyone) |
+| `/trash` (`/bin`) | Open a bin; items left inside are deleted when you close it | `survivalplus.trash` (everyone) |
+| `/trash sign` | Turn the sign you're looking at into a public trash can | `survivalplus.trash.create` (op) |
+| `/playtime [player]` (`/pt`), `/seen <player>` | Play time / last online | `survivalplus.playtime`, `survivalplus.seen` (everyone) |
+| `/survivalplus reload` (`/sp`) | Reload config and data | `survivalplus.admin` (op) |
+
+Teleports have a 3-second warmup (don't move) and a 30-second cooldown. Ops skip both (`survivalplus.bypass.warmup`,
+`survivalplus.bypass.cooldown`) and can have unlimited homes (`survivalplus.homes.unlimited`).
+
+Permissions use the Fabric Permission API, so permission mods such as LuckPerms can change any of them.
+Without a permission mod, "everyone" nodes are allowed for all players and "op" nodes need operator level 2.
 
 ## Features
-
-### Homes & teleports
-| Command | What it does | Permission (default) |
-|---|---|---|
-| `/sethome [name]` | Save a home at your location | `survivalplus.home` (everyone) |
-| `/home [name]` (`/h`) | Teleport to a home | `survivalplus.home` |
-| `/delhome <name>` | Delete a home | `survivalplus.home` |
-| `/homes` | List your homes | `survivalplus.home` |
-| `/spawn` | Teleport to spawn | `survivalplus.spawn` (everyone) |
-| `/setspawn` | Set spawn to your location | `survivalplus.setspawn` (op) |
-| `/back` | Return to where you were before your last teleport or death | `survivalplus.back` (everyone) |
-| `/tpa <player>` | Ask to teleport to a player | `survivalplus.tpa` (everyone) |
-| `/tpahere <player>` | Ask a player to teleport to you | `survivalplus.tpa` |
-| `/tpaccept [player]`, `/tpdeny [player]` | Answer a request (clickable buttons in chat) | `survivalplus.tpa` |
-| `/trash` (`/bin`) | Open a trash can. Anything left inside is deleted when you close it | `survivalplus.trash` (everyone) |
-| `/sort` | Sort your inventory | `survivalplus.sort` (everyone) |
-| `/playtime [player]` (`/pt`) | How long someone has played | `survivalplus.playtime` (everyone) |
-| `/seen <player>` | When someone was last online | `survivalplus.seen` (everyone) |
-| `/survivalplus reload` (`/sp`) | Reload config and homes | `survivalplus.admin` (op) |
-
-Teleports have a **warmup** (stand still for 3s) and a **cooldown** (30s). Ops skip both
-(`survivalplus.bypass.warmup`, `survivalplus.bypass.cooldown`). Players can have 3 homes
-(`survivalplus.homes.unlimited` removes the limit).
-
-### Quality of life
-- **Right-click harvest:** right-click a fully grown wheat, carrot, potato, beetroot or nether wart crop to harvest it and replant it automatically. Sneak to turn this off temporarily.
+- **Right-click harvest:** right-click fully grown wheat, carrots, potatoes, beetroot or nether wart to harvest and replant it.
 - **One-player sleep:** one player in bed skips the night and clears the weather.
-- **Keep XP on death.**
-- **Death location:** players are told where they died.
-- **Death compass:** when you respawn, you get a compass that points to your grave (or where you died). It disappears once you collect your grave.
-- **Graves:** your items go into a chest where you died. Right-click or break it to get them back. Only you can open it for 15 minutes (ops with `survivalplus.graves.bypass` can open it any time). Explosions can't destroy it.
-- **Tree feller:** sneak and break a log with an axe to chop the whole tree. Log builds without natural leaves are left alone.
-- **Vein miner:** sneak and mine an ore with a pickaxe to mine the whole connected vein.
-  - Both use tool durability per block and stop before your tool would break.
-- **Fast leaf decay:** leaves vanish within a second once a tree is cut.
-- **More bonemeal:** bonemeal also grows sugar cane, cactus and nether wart.
-- **Sapling replant:** saplings lying on dirt or grass plant themselves after 8 seconds.
-- **Inventory sorting:** with nothing on your cursor, **double-click an empty slot** (or **shift + right-click an empty slot**) in your inventory, a chest, a barrel, a shulker box or an ender chest to merge and sort it. Your hotbar isn't touched.
-- **Spawner pickup:** mine a spawner with a Silk Touch pickaxe to pick it up. Placing it again keeps the mob type. Spawners give no XP when picked up.
-- **Trash signs:** an op writes `[Trash]` on the first line of a sign to make a public trash can (needs `survivalplus.trash.create`). Anyone can right-click it to open the bin. The sign is waxed so it can't be edited.
-- **Mob heads:** zombies, skeletons, creepers, piglins and the dragon have a 2.5% chance (+1% per Looting level) to drop their head. Players have a 25% chance when killed by another player.
+- **Keep XP on death** and a **death location** message.
+- **Graves:** your items go into a chest where you die. Right-click or break it to get them back.
+  - Only you can open it for 15 minutes; after that, anyone can.
+  - Explosions can't destroy it, and it's saved through restarts.
+- **Death compass:** points to your grave after you respawn, and disappears once the grave is collected.
+- **Tree feller** (sneak + axe on a log) and **vein miner** (sneak + pickaxe on an ore).
+  - Both use durability per block and stop before your tool breaks.
+  - Log builds without natural leaves are left alone.
+- **Fast leaf decay**, **bonemeal for sugar cane, cactus and nether wart**, and **saplings that plant themselves**.
+- **Inventory sorting:** double-click or shift + right-click an empty slot in your inventory, a chest, barrel, shulker box or ender chest. This works without the client mod.
+- **Mob heads:** zombies, skeletons, creepers, piglins and the dragon have a 2.5% chance (+1% per Looting level); players have a 25% chance when killed by a player.
+- **Spawner pickup:** mine a spawner with a Silk Touch pickaxe to keep it with its mob. No XP is dropped, so it can't be farmed.
+- **Trash can:** `/trash`, or a trash sign made with `/trash sign`.
 
-Every feature, number and message can be changed in `plugins/SurvivalPlus/config.yml`.
+Every feature can be switched off, and all numbers and messages changed, in `config/survivalplus.properties`.
+Settings added in later versions are appended automatically without touching your values.
 
-## Requirements
-- **Java 25** (Minecraft 26.x needs it). For example, [Temurin 25](https://adoptium.net/temurin/releases/?version=25).
-- Paper server **26.3**
+## Client extras (optional)
+Change any key in **Options → Controls → Key Binds → SurvivalPlus**.
+
+| Key (default) | What it does |
+|---|---|
+| **Middle mouse** (in an inventory) | Sort the part of the screen under the mouse: your inventory or the chest. This only applies inside inventories, so middle-click still picks blocks in the world. |
+| **H** | Homes & warps menu: click to teleport, set a new home, or delete one |
+| **G** | Show or hide the grave waypoint (arrow + distance at the top of the screen) |
+| **V** | Turn tree feller & vein miner on (no sneaking needed) or off |
+
+Sort buttons (⇅) also appear on your inventory, chests, barrels and shulker boxes.
+On servers without SurvivalPlus, the keys just show a short message.
 
 ## Build
 ```bash
 ./gradlew build
 ```
-The jar is written to `build/libs/SurvivalPlus-1.0.0.jar`. Copy it into your server's `plugins/` folder.
+The jar is in `build/libs/`.
 
-## Test on a local server
+## Automated tests
+`src/gametest` has in-game tests: sorting, the click shortcut, crop harvest, graves and explosions, spawner pickup,
+tree feller and home commands. Running them starts a headless Minecraft server, which means accepting the
+[Minecraft EULA](https://aka.ms/MinecraftEULA), so they only run when you ask:
 ```bash
-./gradlew runServer
+./gradlew runGameTest -PacceptEula
 ```
-This downloads Paper 26.3 into `run/` and starts it with the plugin installed. The first time, open
-`run/eula.txt`, read the [Minecraft EULA](https://aka.ms/MinecraftEULA), set `eula=true` and run it again. Connect
-to `localhost` in Minecraft 26.3.
 
 ## Project layout
 ```
-src/main/java/com/isolatedhunter/survivalplus/
-├── SurvivalPlus.java     main class: registers commands and listeners
-├── command/              one class per command
-├── home/HomeManager      saves homes to homes.yml
-├── teleport/             warmup/cooldown, /tpa requests and /back
-├── feature/              crop harvest, sleep, death, death compass, tree feller/vein miner,
-│                         leaf decay, bonemeal, sapling replant, sorting, mob heads
-├── grave/                grave chests (saved to graves.yml)
-└── util/                 config messages and inventory sorting
-src/main/resources/
-├── plugin.yml            plugin info and permissions
-└── config.yml            default settings and messages
+src/main/java/.../survivalplus/   runs on the server (and in singleplayer)
+  core/      config, messages, permissions, teleports, /tpa
+  command/   all commands
+  feature/   gameplay features
+  grave/     graves (saved in <world>/survivalplus/graves.json)
+  data/      homes, warps, players (saved in <world>/survivalplus/)
+  net/       messages to/from the optional client mod
+  mixin/     the few places Fabric has no event for (death drops, XP, click sorting, spawners, explosions)
+src/client/java/.../client/       optional client extras (keys, sort buttons, waypoint, menu)
+src/gametest/java/                automated in-game tests
 ```
+
+## Newer Minecraft versions
+The mod is marked as compatible with Minecraft 26.3 **and newer**, and it mostly uses Fabric API events, which
+usually keep working across updates. A big Minecraft update can still break it. If it crashes on a new version,
+rebuild it against that version: change `minecraft_version` and `fabric_api_version` in `gradle.properties`.

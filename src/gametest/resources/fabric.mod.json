@@ -1,0 +1,11 @@
+{
+	"schemaVersion": 1,
+	"id": "survivalplus-gametest",
+	"version": "1.0.0",
+	"name": "SurvivalPlus game tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": ["com.isolatedhunter.survivalplus.test.SurvivalPlusGameTests"]
+	},
+	"depends": { "survivalplus": "*" }
+}
