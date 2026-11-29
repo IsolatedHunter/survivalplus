@@ -2,7 +2,6 @@ package com.isolatedhunter.survivalplus.client;
 
 import com.isolatedhunter.survivalplus.client.mixin.AbstractContainerScreenAccessor;
 import com.isolatedhunter.survivalplus.net.Payloads;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
@@ -39,14 +38,14 @@ final class SortControls {
             Screens.getWidgets(screen).add(sortButton(right - 18, playerRow, true));
 
             ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
-                if (KeyMappingHelper.isActiveAndMatches(SurvivalPlusClient.SORT, event)) {
+                if (SurvivalPlusClient.SORT.matchesMouse(event)) {
                     sortHovered(s);
                     return false;
                 }
                 return true;
             });
             ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) -> {
-                if (KeyMappingHelper.isActiveAndMatches(SurvivalPlusClient.SORT, event)) {
+                if (SurvivalPlusClient.SORT.matches(event)) {
                     sortHovered(s);
                     return false;
                 }
