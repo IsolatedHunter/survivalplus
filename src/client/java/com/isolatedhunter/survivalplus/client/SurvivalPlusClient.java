@@ -34,6 +34,9 @@ public final class SurvivalPlusClient implements ClientModInitializer {
             new KeyMapping("key.survivalplus.menu", InputConstants.KEY_H, CATEGORY));
     public static final KeyMapping WAYPOINT = KeyMappingHelper.registerKeyMapping(
             new KeyMapping("key.survivalplus.grave_waypoint", InputConstants.KEY_G, CATEGORY));
+    /** No default key (pick one in Controls); works in the world and in inventory screens. */
+    public static final KeyMapping QUICK_STACK = KeyMappingHelper.registerKeyMapping(
+            new KeyMapping("key.survivalplus.quick_stack", InputConstants.UNKNOWN.getValue(), CATEGORY));
     public static final KeyMapping CHAIN = KeyMappingHelper.registerKeyMapping(
             new KeyMapping("key.survivalplus.chain_toggle", InputConstants.KEY_V, CATEGORY));
 
@@ -52,6 +55,9 @@ public final class SurvivalPlusClient implements ClientModInitializer {
             }
             while (WAYPOINT.consumeClick()) {
                 GraveWaypoint.toggle(client);
+            }
+            while (QUICK_STACK.consumeClick()) {
+                if (requireServer(client)) ClientPlayNetworking.send(Payloads.QuickStack.INSTANCE);
             }
             while (CHAIN.consumeClick()) {
                 if (!requireServer(client)) continue;

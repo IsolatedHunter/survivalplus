@@ -183,4 +183,102 @@ public final class SurvivalPlusGameTests {
         check(h, p.containerMenu.getCarried().getCount() == 12, "restore does nothing while holding an item");
         h.succeed();
     }
+
+    @GameTest
+    public void quickStackFillsMatchingChests(GameTestHelper h) {
+        BlockPos chestPos = new BlockPos(1, 2, 1);
+        h.setBlock(chestPos, Blocks.CHEST);
+        var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity) h.getBlockEntity(chestPos,
+                net.minecraft.world.level.block.entity.ChestBlockEntity.class);
+        chest.setItem(0, new ItemStack(Items.STONE, 1));
+        ServerPlayer p = survivalPlayer(h);
+        Vec3 near = h.absoluteVec(new Vec3(2.5, 2, 2.5));
+        p.teleportTo(near.x, near.y, near.z);
+        p.getInventory().setItem(15, new ItemStack(Items.STONE, 30));
+        p.getInventory().setItem(16, new ItemStack(Items.DIRT, 5));
+        p.getInventory().setItem(0, new ItemStack(Items.STONE, 7)); // hotbar is left alone
+        com.isolatedhunter.survivalplus.feature.ExtraFeatures.quickStack(p);
+        check(h, chest.getItem(0).getCount() == 31, "chest stone 31, got " + chest.getItem(0).getCount());
+        check(h, p.getInventory().getItem(15).isEmpty(), "stone moved out");
+        check(h, p.getInventory().getItem(16).is(Items.DIRT), "dirt stays (chest has none)");
+        check(h, p.getInventory().getItem(0).getCount() == 7, "hotbar untouched");
+        h.succeed();
+    }
+
+    @GameTest
+    public void ownerCannotHurtOwnPet(GameTestHelper h) {
+        ServerPlayer p = survivalPlayer(h);
+        var wolf = h.spawn(EntityTypes.WOLF, new BlockPos(1, 2, 1));
+        wolf.tame(p);
+        float before = wolf.getHealth();
+        wolf.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 4f);
+        check(h, wolf.getHealth() == before, "pet not hurt by owner");
+        p.setShiftKeyDown(true);
+        wolf.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 4f);
+        check(h, wolf.getHealth() < before, "sneaking owner can hurt pet");
+        h.succeed();
+    }
+
+    @GameTest
+    public void shearsMakeItemFramesInvisible(GameTestHelper h) {
+        ServerPlayer p = survivalPlayer(h);
+        h.setBlock(new BlockPos(1, 2, 2), Blocks.STONE);
+        var frame = new net.minecraft.world.entity.decoration.ItemFrame(h.getLevel(), h.absolutePos(new BlockPos(1, 2, 1)), Direction.NORTH);
+        h.getLevel().addFreshEntity(frame);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(p, h.getLevel(), InteractionHand.MAIN_HAND, frame, null);
+        check(h, frame.isInvisible(), "frame invisible");
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(p, h.getLevel(), InteractionHand.MAIN_HAND, frame, null);
+        check(h, !frame.isInvisible(), "frame visible again");
+        h.succeed();
+    }
+
+    @GameTest
+    public void enchantingTableBottlesXp(GameTestHelper h) {
+        BlockPos rel = new BlockPos(1, 2, 1);
+        h.setBlock(rel, Blocks.ENCHANTING_TABLE);
+        ServerPlayer p = survivalPlayer(h);
+        p.giveExperienceLevels(5);
+        int before = com.isolatedhunter.survivalplus.feature.ExtraFeatures.totalPoints(p);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE, 3));
+        p.setShiftKeyDown(true);
+        BlockPos abs = h.absolutePos(rel);
+        UseBlockCallback.EVENT.invoker().interact(p, h.getLevel(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false));
+        check(h, p.getInventory().contains(new ItemStack(Items.EXPERIENCE_BOTTLE)), "got a bottle o' enchanting");
+        check(h, p.getMainHandItem().getCount() == 2, "one glass bottle used");
+        int after = com.isolatedhunter.survivalplus.feature.ExtraFeatures.totalPoints(p);
+        check(h, before - after == 10, "10 points used, used " + (before - after));
+        h.succeed();
+    }
+
+    @GameTest
+    public void villagerTradesRerollAndLeash(GameTestHelper h) {
+        ServerPlayer p = survivalPlayer(h);
+        var villager = h.spawn(EntityTypes.VILLAGER, new BlockPos(1, 2, 1));
+        villager.setVillagerData(villager.getVillagerData().withProfession(h.getLevel().registryAccess(),
+                net.minecraft.world.entity.npc.villager.VillagerProfession.LIBRARIAN));
+        check(h, villager.canBeLeashed(), "villagers can be leashed");
+        villager.setTradingPlayer(p);
+        villager.openTradingScreen(p, villager.getDisplayName(), 1);
+        var before = villager.getOffers();
+        check(h, !before.isEmpty(), "librarian has trades");
+        com.isolatedhunter.survivalplus.feature.ExtraFeatures.rerollTrades(p);
+        check(h, villager.getOffers() != before, "trades were re-rolled");
+        h.succeed();
+    }
+
+    @GameTest
+    public void clickingBedResetsPhantomTimer(GameTestHelper h) {
+        BlockPos rel = new BlockPos(1, 2, 1);
+        h.setBlock(rel, Blocks.STRAW_BED);
+        ServerPlayer p = survivalPlayer(h);
+        var stat = net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.TIME_SINCE_REST);
+        p.getStats().setValue(p, stat, 100_000);
+        BlockPos abs = h.absolutePos(rel);
+        UseBlockCallback.EVENT.invoker().interact(p, h.getLevel(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false));
+        check(h, p.getStats().getValue(stat) == 0, "phantom timer reset, got " + p.getStats().getValue(stat));
+        h.succeed();
+    }
 }

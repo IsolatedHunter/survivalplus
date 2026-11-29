@@ -9,6 +9,7 @@ import com.isolatedhunter.survivalplus.core.TpaManager;
 import com.isolatedhunter.survivalplus.data.DataStores;
 import com.isolatedhunter.survivalplus.feature.ChainBreak;
 import com.isolatedhunter.survivalplus.feature.DeathFeatures;
+import com.isolatedhunter.survivalplus.feature.ExtraFeatures;
 import com.isolatedhunter.survivalplus.feature.FarmingFeatures;
 import com.isolatedhunter.survivalplus.feature.Trash;
 import com.isolatedhunter.survivalplus.feature.WorldFeatures;
@@ -93,6 +94,7 @@ public final class SurvivalPlus implements ModInitializer {
         ChainBreak.register();
         WorldFeatures.register();
         Trash.register();
+        ExtraFeatures.register();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
             TeleportCommands.register(dispatcher);

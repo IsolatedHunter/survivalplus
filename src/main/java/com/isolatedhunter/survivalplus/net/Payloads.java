@@ -46,6 +46,22 @@ public final class Payloads {
         @Override public Type<TrashCursor> type() { return TYPE; }
     }
 
+    /** Put matching items into nearby chests. */
+    public record QuickStack() implements CustomPacketPayload {
+        public static final QuickStack INSTANCE = new QuickStack();
+        public static final Type<QuickStack> TYPE = makeType("quick_stack");
+        public static final StreamCodec<RegistryFriendlyByteBuf, QuickStack> CODEC = StreamCodec.unit(INSTANCE);
+        @Override public Type<QuickStack> type() { return TYPE; }
+    }
+
+    /** Re-roll the trades of the villager you're trading with. */
+    public record RerollTrades() implements CustomPacketPayload {
+        public static final RerollTrades INSTANCE = new RerollTrades();
+        public static final Type<RerollTrades> TYPE = makeType("reroll_trades");
+        public static final StreamCodec<RegistryFriendlyByteBuf, RerollTrades> CODEC = StreamCodec.unit(INSTANCE);
+        @Override public Type<RerollTrades> type() { return TYPE; }
+    }
+
     /** Ask for the homes & warps list for the menu. */
     public record MenuRequest() implements CustomPacketPayload {
         public static final MenuRequest INSTANCE = new MenuRequest();

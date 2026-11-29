@@ -29,6 +29,15 @@ final class SortControls {
                     && ClientPlayNetworking.canSend(Payloads.TrashCursor.TYPE)) {
                 Screens.getWidgets(screen).add(new TrashSlotWidget(acs));
             }
+            if (screen instanceof net.minecraft.client.gui.screens.inventory.MerchantScreen merchant
+                    && ClientPlayNetworking.canSend(Payloads.RerollTrades.TYPE)) {
+                AbstractContainerScreenAccessor m = (AbstractContainerScreenAccessor) merchant;
+                Screens.getWidgets(screen).add(Button.builder(Component.literal("\u27f3"),
+                                b -> ClientPlayNetworking.send(Payloads.RerollTrades.INSTANCE))
+                        .bounds(m.survivalplus$leftPos() + m.survivalplus$imageWidth() - 20, m.survivalplus$topPos() - 16, 20, 14)
+                        .tooltip(Tooltip.create(Component.translatable("survivalplus.client.reroll")))
+                        .build());
+            }
             if (!isSortable(screen) || !ClientPlayNetworking.canSend(Payloads.Sort.TYPE)) return;
             AbstractContainerScreenAccessor acs = (AbstractContainerScreenAccessor) screen;
             int right = acs.survivalplus$leftPos() + acs.survivalplus$imageWidth();
@@ -40,6 +49,11 @@ final class SortControls {
             // The player's inventory label sits 94 pixels above the bottom of every container screen.
             int playerRow = screen instanceof InventoryScreen ? top + 4 : bottom - 96;
             Screens.getWidgets(screen).add(sortButton(right - 18, playerRow, true));
+            Screens.getWidgets(screen).add(Button.builder(Component.literal("\u21ea"),
+                            b -> ClientPlayNetworking.send(Payloads.QuickStack.INSTANCE))
+                    .bounds(right - 32, playerRow, 12, 10)
+                    .tooltip(Tooltip.create(Component.translatable("survivalplus.client.quick_stack")))
+                    .build());
 
             ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
                 if (SurvivalPlusClient.SORT.matchesMouse(event)) {
@@ -51,6 +65,10 @@ final class SortControls {
             ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) -> {
                 if (SurvivalPlusClient.SORT.matches(event)) {
                     sortHovered(s);
+                    return false;
+                }
+                if (SurvivalPlusClient.QUICK_STACK.matches(event)) {
+                    ClientPlayNetworking.send(Payloads.QuickStack.INSTANCE);
                     return false;
                 }
                 return true;

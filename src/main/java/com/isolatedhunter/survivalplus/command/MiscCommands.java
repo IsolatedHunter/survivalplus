@@ -43,6 +43,11 @@ public final class MiscCommands {
             return 1;
         }), "sort");
 
+        Cmd.register(d, b -> b.requires(s -> Perms.everyone(s, "quickstack")).executes(ctx -> {
+            ServerPlayer p = Cmd.player(ctx);
+            return p == null ? 0 : com.isolatedhunter.survivalplus.feature.ExtraFeatures.quickStack(p);
+        }), "quickstack", "qs");
+
         Cmd.register(d, b -> b.requires(s -> Perms.everyone(s, "trash"))
                 .executes(ctx -> {
                     ServerPlayer p = Cmd.player(ctx);
