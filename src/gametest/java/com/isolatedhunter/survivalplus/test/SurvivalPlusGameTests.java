@@ -33,6 +33,20 @@ import net.minecraft.world.phys.Vec3;
 @SuppressWarnings("removal") // the mock player helper is deprecated but still the simplest way to test
 public final class SurvivalPlusGameTests {
 
+    /** Like GameTestHelper.makeMockServerPlayerInLevel, but in survival (the helper's player is always creative). */
+    private static ServerPlayer survivalPlayer(GameTestHelper h) {
+        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "test-survival"), false);
+        ServerPlayer player = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), cookie.gameProfile(), cookie.clientInformation());
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        h.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        // Players can't be hurt until their client says it has loaded; a real client sends this packet.
+        player.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+        return player;
+    }
+
     private static void check(GameTestHelper h, boolean ok, String what) {
         if (!ok) h.fail(Component.literal(what));
     }
@@ -53,7 +67,7 @@ public final class SurvivalPlusGameTests {
 
     @GameTest
     public void doubleClickEmptySlotSortsInventory(GameTestHelper h) {
-        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        ServerPlayer p = survivalPlayer(h);
         p.getInventory().setItem(20, new ItemStack(Items.STONE, 3));
         p.getInventory().setItem(30, new ItemStack(Items.APPLE, 1));
         // In the player's inventory screen, menu slots 9-35 are inventory slots 9-35.
@@ -79,13 +93,17 @@ public final class SurvivalPlusGameTests {
 
     @GameTest(maxTicks = 40)
     public void graveKeepsItemsAndSurvivesExplosion(GameTestHelper h) {
-        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        ServerPlayer p = survivalPlayer(h);
         Vec3 spot = h.absoluteVec(new Vec3(1.5, 2, 1.5));
         p.teleportTo(spot.x, spot.y, spot.z);
         p.getInventory().setItem(0, new ItemStack(Items.DIAMOND, 7));
         p.kill(h.getLevel());
         BlockPos grave = BlockPos.containing(spot);
-        check(h, h.getLevel().getBlockState(grave).is(Blocks.CHEST), "grave chest placed");
+        check(h, p.isDeadOrDying(), "player died");
+        check(h, p.getInventory().isEmpty(), "inventory moved out of the player");
+        check(h, h.getLevel().getBlockState(grave).is(Blocks.CHEST),
+                "grave chest placed at " + grave + " (player at " + p.blockPosition() + ", graves=" + SurvivalPlus.graves().of(p.getUUID()).size()
+                        + ", block=" + h.getLevel().getBlockState(grave) + ")");
         check(h, SurvivalPlus.graves().at(h.getLevel(), grave) != null, "grave saved");
         check(h, SurvivalPlus.graves().at(h.getLevel(), grave).items().size() == 1, "one stack stored");
         h.getLevel().explode(null, spot.x + 1, spot.y, spot.z, 3f, Level.ExplosionInteraction.TNT);
@@ -120,7 +138,7 @@ public final class SurvivalPlusGameTests {
     public void treeFellerChopsWholeTree(GameTestHelper h) {
         for (int y = 2; y <= 5; y++) h.setBlock(new BlockPos(2, y, 2), Blocks.OAK_LOG);
         h.setBlock(new BlockPos(3, 5, 2), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, false));
-        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        ServerPlayer p = survivalPlayer(h);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_AXE));
         p.setShiftKeyDown(true);
         p.gameMode.destroyBlock(h.absolutePos(new BlockPos(2, 2, 2)));
@@ -133,7 +151,7 @@ public final class SurvivalPlusGameTests {
     @GameTest
     public void logCabinIsNotFelled(GameTestHelper h) {
         for (int y = 2; y <= 4; y++) h.setBlock(new BlockPos(2, y, 2), Blocks.OAK_LOG);
-        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        ServerPlayer p = survivalPlayer(h);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_AXE));
         p.setShiftKeyDown(true);
         p.gameMode.destroyBlock(h.absolutePos(new BlockPos(2, 2, 2)));
